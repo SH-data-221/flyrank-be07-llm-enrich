@@ -14,6 +14,6 @@ def make_client(http_client=None) -> OpenAI:
     )
 
 
-def complete(messages: list[dict], client: OpenAI | None = None):
+def complete(messages: list[dict], client: OpenAI | None = None, **_):
     client = client or make_client()
     return client.chat.completions.create(model=os.environ["LLM_MODEL"], messages=messages, temperature=0)
