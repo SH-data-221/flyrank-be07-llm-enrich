@@ -89,6 +89,15 @@ def test_401_is_never_retried(fake):
     assert len(seen) == 1 and sleeps == []
 
 
+def test_gemini_style_bad_key_400_not_retried(fake):
+    queue, seen, sleeps = fake
+    queue.append(httpx.Response(400, json=[{"error": {"code": 400, "message": "API key not valid. Please pass a valid API key.",
+                                                      "status": "INVALID_ARGUMENT"}}]))
+    r = api.post("/enrich", json=BOOK)
+    assert r.status_code == 502 and "LLM_API_KEY" in r.json()["error"]
+    assert len(seen) == 1 and sleeps == []
+
+
 def test_429_retried_obeying_retry_after(fake):
     queue, seen, sleeps = fake
     queue.append(httpx.Response(429, headers={"retry-after": "3"}, json={"error": {"message": "slow down"}}))

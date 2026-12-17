@@ -61,13 +61,22 @@ def _retryable(err: Exception) -> bool:
     return False
 
 
+def _error_text(err: openai.APIStatusError) -> str:
+    try:
+        body = err.response.text if err.response is not None else ""
+    except Exception:  # noqa: BLE001 - a streamed body may be unreadable
+        body = ""
+    return f"{err} {err.body} {body}".lower()
+
+
 def _to_provider_error(err: Exception) -> ProviderError:
     if isinstance(err, openai.APITimeoutError):
         return ProviderError(504, "the model did not answer in time")
     if isinstance(err, openai.APIConnectionError):
         return ProviderError(502, "could not reach the model provider")
     if isinstance(err, openai.APIStatusError):
-        if err.status_code in (401, 403):
+        # Gemini answers a bad key with 400 API_KEY_INVALID instead of 401, so look at the message too.
+        if err.status_code in (401, 403) or (err.status_code == 400 and "api key" in _error_text(err)):
             return ProviderError(502, f"the model provider rejected our credentials ({err.status_code}); check LLM_API_KEY")
         if err.status_code == 429:
             return ProviderError(503, "the model provider is rate limiting us; try again later")
