@@ -29,6 +29,7 @@ def fake(monkeypatch):
     monkeypatch.setenv("LLM_API_KEY", "test")
     monkeypatch.delenv("LLM_STUB", raising=False)
     monkeypatch.setenv("LLM_ENABLED", "true")
+    monkeypatch.setenv("PROMPT_VERSION", "v2")
     monkeypatch.setattr(client_mod, "SLEEP", lambda s: sleeps.append(s))
     queue, seen, sleeps = [], [], []
 
@@ -78,7 +79,7 @@ def test_two_bad_answers_give_422_and_quarantine(fake, tmp_path, monkeypatch):
     assert r.status_code == 422 and "lyrical" not in r.text.split("reason")[0]
     assert len(seen) == 2  # exactly one repair
     line = json.loads((tmp_path / "q.jsonl").read_text(encoding="utf-8"))
-    assert line["prompt_version"] == "v1" and len(line["attempts"]) == 2
+    assert line["prompt_version"] == "v2" and len(line["attempts"]) == 2
 
 
 def test_401_is_never_retried(fake):

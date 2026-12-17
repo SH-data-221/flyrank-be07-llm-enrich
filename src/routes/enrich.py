@@ -39,7 +39,7 @@ def llm_enabled() -> bool:
     504: {"description": "model timed out"}})
 def enrich(req: EnrichRequest):
     flags = quality_flags(req.description)
-    version = os.getenv("PROMPT_VERSION", "v1")
+    version = os.getenv("PROMPT_VERSION", "v2")
     if os.getenv("LLM_STUB") == "1":
         return EnrichResponse(**STUB_ANSWER, quality_flags=flags, prompt_version=version, source=Source.stub)
     if not llm_enabled():
